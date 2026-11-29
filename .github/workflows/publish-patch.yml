@@ -1,0 +1,22 @@
+name: Publish game patch
+
+on:
+  push:
+    paths:
+      - "patch/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release "patch"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view patch >/dev/null 2>&1 || gh release create patch --title "In-game patch" --notes "Auto-update pack" --latest=false
+          gh release upload patch patch/update.pck patch/version.txt --clobber
